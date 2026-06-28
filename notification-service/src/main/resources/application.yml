@@ -1,0 +1,40 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: notification-service
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: notification-service     # Completely independent — can replay all events without affecting other services
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      enable-auto-commit: false
+      properties:
+        isolation.level: read_committed
+        spring.json.trusted.packages: "com.ecommerce.*"
+        spring.json.value.default.type: com.fasterxml.jackson.databind.JsonNode
+
+    listener:
+      ack-mode: MANUAL_IMMEDIATE
+      concurrency: 2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  server:
+    port: 9094
+
+logging:
+  level:
+    com.ecommerce.notification: DEBUG
